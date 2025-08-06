@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <title>Histórico da Vaca</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      padding: 30px;
+    }
+
+    .historico {
+      max-width: 800px;
+      margin: auto;
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      color: #2c3e50;
+    }
+
+    input, select {
+      padding: 10px;
+      width: 100%;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      margin-bottom: 15px;
+    }
+
+    .event {
+      background: #eaf4fb;
+      border-left: 5px solid #3498db;
+      margin-bottom: 10px;
+      padding: 10px;
+      border-radius: 5px;
+    }
+
+    .event strong {
+      color: #2c3e50;
+    }
+
+    .sem-eventos {
+      color: #999;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="historico">
+    <h2>Histórico da Vaca</h2>
+
+    <!-- CAMPO DE BUSCA -->
+    <input type="text" id="buscaVaca" placeholder="🔍 Buscar vaca por nome..." oninput="filtrarVacas()" />
+
+    <!-- SELETOR DE VACAS -->
+    <select id="selectVacaHistorico" onchange="mostrarHistorico()">
+      <!-- Opções são preenchidas via JS -->
+    </select>
+
+    <!-- ÁREA DO HISTÓRICO -->
+    <div id="historicoVaca" style="margin-top: 20px;"></div>
+  </div>
+
+  <script>
+    const selectVacaHistorico = document.getElementById('selectVacaHistorico');
+    const historicoDiv = document.getElementById('historicoVaca');
+    const inputBusca = document.getElementById('buscaVaca');
+
+    // EXEMPLO DE VACAS COM HISTÓRICO
+
+    
+    // CARREGA VACAS NO SELECT
+    function carregarVacas() {
+      atualizarSelect(vacas);
+      mostrarHistorico();
+    }
+
+    // ATUALIZA O SELECT COM UMA LISTA DE VACAS
+    function atualizarSelect(lista) {
+      selectVacaHistorico.innerHTML = "";
+      lista.forEach(v => {
+        const option = document.createElement('option');
+        option.value = v.id;
+        option.textContent = v.nome;
+        selectVacaHistorico.appendChild(option);
+      });
+    }
+
+    // FILTRA VACAS PELO NOME DIGITADO
+    function filtrarVacas() {
+      const termo = inputBusca.value.toLowerCase();
+      const filtradas = vacas.filter(v => v.nome.toLowerCase().includes(termo));
+      atualizarSelect(filtradas);
+      mostrarHistorico();
+    }
+
+    // MOSTRA O HISTÓRICO DA VACA SELECIONADA
+    function mostrarHistorico() {
+      const idVaca = parseInt(selectVacaHistorico.value);
+      const vaca = vacas.find(v => v.id === idVaca);
+      if (!vaca) return;
+
+      historicoDiv.innerHTML = "";
+
+      const eventos = vaca.historico.sort((a, b) => new Date(a.data) - new Date(b.data));
+
+      if (eventos.length === 0) {
+        historicoDiv.innerHTML = "<p class='sem-eventos'>Nenhum evento registrado para esta vaca.</p>";
+        return;
+      }
+
+      eventos.forEach(ev => {
+        const div = document.createElement('div');
+        div.className = "event";
+        div.innerHTML = `<strong>${ev.data}:</strong> [${ev.tipo}] - ${ev.descricao}`;
+        historicoDiv.appendChild(div);
+      });
+    }
+
+    carregarVacas();
+  </script>
+
+</body>
+</html>
